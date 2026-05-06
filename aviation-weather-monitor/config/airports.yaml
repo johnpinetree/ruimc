@@ -1,0 +1,30 @@
+# Airport list with per-airport IMC thresholds and coordinates.
+# ceiling_ft: alert if forecast ceiling is at or below this value
+# visibility_sm: alert if forecast visibility is at or below this value
+# lat/lon: decimal degrees, used for NWS extended forecast lookup
+
+airports:
+  - icao: KBJC
+    name: Rocky Mountain Metropolitan
+    lat: 39.9088
+    lon: -105.1171
+    ceiling_ft: 1000
+    visibility_sm: 3.0
+    timezone: America/Denver
+
+  # - icao: KTEX
+  #   name: Telluride
+  #   lat: 37.954
+  #   lon: -107.909
+  #   ceiling_ft: 1000
+  #   visibility_sm: 3.0
+
+  # - icao: KPHX
+  #   name: Phoenix
+  #   lat: 33.434
+  #   lon: -112.011
+  #   ceiling_ft: 1000
+  #   visibility_sm: 3.0
+
+
+  # Add your airports here
