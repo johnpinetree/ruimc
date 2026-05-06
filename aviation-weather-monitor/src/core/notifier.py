@@ -132,9 +132,9 @@ class Notifier:
 
         if self.mention_user_ids and below_vfr:
             mentions = " ".join(f"<@{uid}>" for uid in self.mention_user_ids)
-            lines.append(f"{mentions} IMC/MVFR conditions predicted within the next 72 hours")
-
-        lines.append(icao)
+            lines.append(f"{icao} {mentions}")
+        else:
+            lines.append(icao)
         if llm_summary:
             lines.append(llm_summary)
 

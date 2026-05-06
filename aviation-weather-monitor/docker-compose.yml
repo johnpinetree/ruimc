@@ -1,0 +1,12 @@
+version: '3.8'
+
+services:
+  aviation-weather-monitor:
+    build: .
+    container_name: aviation-weather-monitor
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    env_file:
+      - config/secrets.env
+    restart: unless-stopped

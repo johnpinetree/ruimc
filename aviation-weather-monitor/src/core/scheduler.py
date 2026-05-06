@@ -34,7 +34,7 @@ def run_weather_check(settings: Settings):
             icing_advisory = airmet_sigmet.has_icing_advisory(airport)
 
             llm_summary = llm_analyzer.summarize(
-                airport, metar, taf, forecast, current_alerts,
+                airport, metar, taf, classified, current_alerts,
                 icing_advisory=icing_advisory,
             )
 

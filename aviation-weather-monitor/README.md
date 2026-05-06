@@ -6,6 +6,8 @@ model (Ollama), and sends alerts to Slack.
 
 ## Setup
 
+### Local Setup
+
 ```bash
 # 1. Copy and fill in secrets
 cp config/secrets.env config/secrets.env   # already exists — edit it
@@ -16,6 +18,30 @@ vi config/airports.yaml
 # 3. Run
 chmod +x run.sh
 ./run.sh
+```
+
+### Docker Setup
+
+Ensure Docker and Docker Compose are installed.
+
+1. Edit `config/secrets.env` with your configuration.
+2. Edit `config/airports.yaml` with your airports.
+3. Build and run with Docker Compose:
+
+```bash
+docker-compose up --build -d
+```
+
+To view logs:
+
+```bash
+docker-compose logs -f
+```
+
+To stop:
+
+```bash
+docker-compose down
 ```
 
 ## Requirements

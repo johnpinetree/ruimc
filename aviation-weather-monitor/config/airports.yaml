@@ -12,10 +12,10 @@ airports:
     visibility_sm: 3.0
     timezone: America/Denver
 
-  # - icao: KTEX
-  #   name: Telluride
-  #   lat: 37.954
-  #   lon: -107.909
+  # - icao: KSYR
+  #   name: East
+  #   lat: 41.509
+  #   lon: -72.829
   #   ceiling_ft: 1000
   #   visibility_sm: 3.0
 
@@ -26,5 +26,18 @@ airports:
   #   ceiling_ft: 1000
   #   visibility_sm: 3.0
 
+  # - icao: KHQM
+  #   name: XXXX
+  #   lat: 46.971
+  #   lon: -123.937
+  #   ceiling_ft: 1000
+  #   visibility_sm: 3.0
+
+  # - icao: KATL
+  #   name: XXXX
+  #   lat: 46.971
+  #   lon: -123.937
+  #   ceiling_ft: 1000
+  #   visibility_sm: 3.0
 
   # Add your airports here

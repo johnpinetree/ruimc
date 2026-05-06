@@ -1,6 +1,7 @@
 """
 Fetches G-AIRMET and AIRSIGMET icing advisories from aviationweather.gov.
-Checks whether any active icing advisory covers the airport's location.
+Checks whether any active icing advisory covers the airport's location
+using a proper point-in-polygon test.
 """
 
 import logging
@@ -12,8 +13,20 @@ logger = logging.getLogger(__name__)
 
 _BASE = "https://aviationweather.gov/api/data"
 
-# Bounding box padding in degrees (~60–120 nm at mid-latitudes)
-_BBOX_PAD = 1.0
+
+def _point_in_polygon(lat: float, lon: float, poly: list) -> bool:
+    """Ray-casting algorithm: True if (lat, lon) is inside the polygon."""
+    inside = False
+    n = len(poly)
+    j = n - 1
+    for i in range(n):
+        lat_i, lon_i = poly[i]
+        lat_j, lon_j = poly[j]
+        if ((lat_i > lat) != (lat_j > lat)) and \
+           (lon < (lon_j - lon_i) * (lat - lat_i) / (lat_j - lat_i) + lon_i):
+            inside = not inside
+        j = i
+    return inside
 
 
 class AirmetSigmetScraper:
@@ -23,7 +36,7 @@ class AirmetSigmetScraper:
         self.session.headers["User-Agent"] = "aviation-weather-monitor/1.0"
 
     def has_icing_advisory(self, airport: dict) -> bool:
-        """Return True if any active icing AIRMET or SIGMET covers the airport."""
+        """Return True if any active icing AIRMET or SIGMET polygon contains the airport."""
         lat = airport.get("lat")
         lon = airport.get("lon")
         if lat is None or lon is None:
@@ -52,31 +65,26 @@ class AirmetSigmetScraper:
         return data
 
     def _coords_cover(self, coords: list, lat: float, lon: float) -> bool:
-        """Bounding-box check: is (lat, lon) within the advisory polygon?"""
         if not coords:
             return False
         try:
             if isinstance(coords[0], dict):
-                lats = [p["lat"] for p in coords if "lat" in p and "lon" in p]
-                lons = [p["lon"] for p in coords if "lat" in p and "lon" in p]
+                poly = [(p["lat"], p["lon"]) for p in coords if "lat" in p and "lon" in p]
             else:
-                lats = [pair[0] for pair in coords if len(pair) >= 2]
-                lons = [pair[1] for pair in coords if len(pair) >= 2]
-            if not lats or not lons:
+                poly = [(pair[0], pair[1]) for pair in coords if len(pair) >= 2]
+            if len(poly) < 3:
                 return False
-            pad = _BBOX_PAD
-            return (
-                min(lats) - pad <= lat <= max(lats) + pad
-                and min(lons) - pad <= lon <= max(lons) + pad
-            )
-        except (IndexError, KeyError, TypeError):
-            # Malformed coords — fail safe by assuming covered
-            return True
+            return _point_in_polygon(lat, lon, poly)
+        except (IndexError, KeyError, TypeError, ZeroDivisionError):
+            return False
 
     def _fetch(self, url: str, params: dict) -> list:
         try:
             resp = self.session.get(url, params=params, timeout=15)
             resp.raise_for_status()
+            if not resp.text.strip():
+                logger.debug("AIRMET/SIGMET returned empty body: %s %s", url, params)
+                return []
             result = resp.json()
             return result if isinstance(result, list) else []
         except requests.RequestException:
